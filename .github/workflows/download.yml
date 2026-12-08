@@ -1,23 +1,17 @@
-name: Get Official Release
+name: MicroSIP Echt
 on: workflow_dispatch
 
 jobs:
   download:
     runs-on: windows-latest
     steps:
-      - name: Fetch MicroSIP Portable
+      - name: Lade von SourceForge
         run: |
-          $headers = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
-          $page = Invoke-WebRequest -Uri "https://microsip.org" -Headers $headers -UseBasicParsing
-          $zipLink = ($page.Links | Where-Object { $_.href -match 'MicroSIP-.*\.zip$' } | Select-Object -First 1).href
-          if (-not $zipLink) {
-              $zipLink = ($page.Links | Where-Object { $_.href -match 'MicroSIP-.*\.exe$' } | Select-Object -First 1).href
-          }
-          if ($zipLink -notmatch '^http') { $zipLink = "https://microsip.org" + ($zipLink -replace '^/?', '/') }
-          Invoke-WebRequest -Uri $zipLink -Headers $headers -OutFile "MicroSIP.zip"
-      - name: Upload ZIP
+          curl.exe -L -A "Mozilla/5.0" "https://sourceforge.net" -o "MicroSIP-Installer.exe"
+          if ((Get-Item "MicroSIP-Installer.exe").Length -lt 1000000) { throw "Download war zu klein!" }
+      - name: Upload EXE
         uses: actions/upload-artifact@v5
         with:
-          name: MicroSIP-Ready
-          path: MicroSIP.zip
+          name: MicroSIP-Fertig
+          path: MicroSIP-Installer.exe
           if-no-files-found: error
