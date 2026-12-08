@@ -9,7 +9,10 @@ jobs:
         run: |
           $headers = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
           $page = Invoke-WebRequest -Uri "https://microsip.org" -Headers $headers -UseBasicParsing
-          $zipLink = ($page.Links | Where-Object { $_.href -match '\.zip$' } | Select-Object -First 1).href
+          $zipLink = ($page.Links | Where-Object { $_.href -match 'MicroSIP-.*\.zip$' } | Select-Object -First 1).href
+          if (-not $zipLink) {
+              $zipLink = ($page.Links | Where-Object { $_.href -match 'MicroSIP-.*\.exe$' } | Select-Object -First 1).href
+          }
           if ($zipLink -notmatch '^http') { $zipLink = "https://microsip.org" + ($zipLink -replace '^/?', '/') }
           Invoke-WebRequest -Uri $zipLink -Headers $headers -OutFile "MicroSIP.zip"
       - name: Upload ZIP
