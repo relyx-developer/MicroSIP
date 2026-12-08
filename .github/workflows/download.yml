@@ -1,17 +1,20 @@
-name: MicroSIP Echt
+name: Herunterladen
 on: workflow_dispatch
 
 jobs:
   download:
     runs-on: windows-latest
     steps:
-      - name: Lade von SourceForge
+      - name: Lade von GitHub Mirror
         run: |
-          curl.exe -L -A "Mozilla/5.0" "https://sourceforge.net" -o "MicroSIP-Installer.exe"
-          if ((Get-Item "MicroSIP-Installer.exe").Length -lt 1000000) { throw "Download war zu klein!" }
-      - name: Upload EXE
+          curl.exe -L "https://github.com" -o "MicroSIP.zip"
+          if ((Get-Item "MicroSIP.zip").Length -lt 1000000) {
+            curl.exe -L "https://sourceforge.net" -o "MicroSIP.zip"
+          }
+          if ((Get-Item "MicroSIP.zip").Length -lt 1000000) { throw "Immer noch zu klein" }
+      - name: Upload Datei
         uses: actions/upload-artifact@v5
         with:
           name: MicroSIP-Fertig
-          path: MicroSIP-Installer.exe
+          path: MicroSIP.zip
           if-no-files-found: error
