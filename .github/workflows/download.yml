@@ -7,13 +7,14 @@ jobs:
     steps:
       - name: Fetch MicroSIP Portable
         run: |
-          $html = (Invoke-WebRequest -Uri "https://microsip.org" -UseBasicParsing).Content
-          if ($html -match 'MicroSIP-[0-9\.]+-portable\.zip') {
-              $file = $matches[0]
-              Invoke-WebRequest -Uri "https://microsip.org" -OutFile "MicroSIP.zip"
-          }
+          $headers = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+          $page = Invoke-WebRequest -Uri "https://microsip.org" -Headers $headers -UseBasicParsing
+          $zipLink = ($page.Links | Where-Object { $_.href -match '\.zip$' } | Select-Object -First 1).href
+          if ($zipLink -notmatch '^http') { $zipLink = "https://microsip.org" + ($zipLink -replace '^/?', '/') }
+          Invoke-WebRequest -Uri $zipLink -Headers $headers -OutFile "MicroSIP.zip"
       - name: Upload ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: MicroSIP-Ready
           path: MicroSIP.zip
+          if-no-files-found: error
